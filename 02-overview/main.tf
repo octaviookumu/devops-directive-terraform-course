@@ -8,10 +8,16 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-1"
+  region = "eu-north-1"
 }
 
+# Queries AWS SSM parameter store for the official, latest Ubuntu 20.04 LTS ID in eu-north-1
+data "aws_ssm_parameter" "ubuntu_ami" {
+  name = "/aws/service/canonical/ubuntu/server/20.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
+}
+
+# Ubuntu 20.04 LTS // eu-north-1. the Amazon Machine Image containing the full set of information required to create an EC2 virtual machine instance
 resource "aws_instance" "example" {
-  ami           = "ami-011899242bb902164" # Ubuntu 20.04 LTS // us-east-1
-  instance_type = "t2.micro"
+  ami           = data.aws_ssm_parameter.ubuntu_ami.value
+  instance_type = "t3.micro"
 }
